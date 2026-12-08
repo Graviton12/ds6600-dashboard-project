@@ -1,0 +1,13 @@
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+requests
+python-dotenv
+plotly
+dash
+astroquery
+pyarrow
+sqlalchemy
+psycopg[binary]
