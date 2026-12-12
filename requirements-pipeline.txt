@@ -10,4 +10,5 @@ dash
 astroquery
 pyarrow
 sqlalchemy
+prefect
 psycopg[binary]
