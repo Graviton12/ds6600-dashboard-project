@@ -2,16 +2,18 @@ import numpy as np
 import pandas as pd
 pd.options.mode.copy_on_write = True
 import requests
+import json
 import dotenv
 import os
+import time
+import yaml
 import psycopg
 from sqlalchemy import create_engine, text
 
-# Spectral-type imputation rules (ported from lab 4).
+# The Spectral-type imputation rules (Based off of constraints from lab 4).
 # Each rule: (label, temperature, mass, radius, luminosity, extra equality conditions).
 # Every range is (low, high) with low inclusive and high exclusive; None means unbounded.
-# Rules are applied IN ORDER and only fill rows whose spectral_type is still missing,
-# so an earlier rule wins over a later one.
+# Rules are applied IN ORDER and only fill rows whose spectral_type is still missing, so an earlier rule wins over a later one.
 _T = 'stellar_effective_temp_k'
 _M = 'stellar_mass_solar_mass'
 _R = 'stellar_rad_solar_rad'
@@ -64,15 +66,18 @@ SPECTRAL_PATTERN_MAP = {
 
 class exoplanets:
 
-# ENV variables and user agent
+# ENV variables and user agent 
+# will run whenever you write ex = exoplanets() in a python or jupyter notebook file
     def __init__(self):
+        # It loads .env and reads the Postgres password
         dotenv.load_dotenv()
         self.POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD')
-        # 'localhost' when running on your computer; 'postgres' (the compose service name)
-        # when running inside the app container
+        # reads the database host. This is localhost on your computer, or postgres inside the Docker app container
+        # 'localhost' when running on your computer; 'postgres' (the compose service name) when running inside the app container
         self.POSTGRES_HOST = os.getenv('POSTGRES_HOST', 'localhost')
         self.POSTGRES_PORT = os.getenv('POSTGRES_PORT', '5432')
         self.POSTGRES_USER = os.getenv('POSTGRES_USER', 'postgres')
+        # builds a User-Agent string that identifies your project to the websites you download from, using your GitHub URL
         self.dbname = 'exoplanet_habitability'
         self.botname = 'exoplanets'
         self.version = '0.0'
@@ -80,9 +85,11 @@ class exoplanets:
         self.useragent = f'{self.botname}/{self.version} ({self.github}) python-requests/{requests.__version__}'
         self.headers = {'User-Agent': self.useragent}
 
+        # It sets the folders data/raw and data/processed
         self.raw_dir = 'data/raw'
         self.processed_dir = 'data/processed'
 
+        # self.tables maps each database table name to its CSV file.
         # processed 3NF table name -> csv file name (table names from lab 5 database)
         self.tables = {
             'planet_data': 'planet_parameters_data.csv',
@@ -389,3 +396,30 @@ class exoplanets:
         if "datetime" in dtype_name:
             return "datetime"
         return "varchar"
+
+# Upload to Docker Database
+    
+    # Create new exoplanet_habitability Database
+    def create_new_database(self):
+        dbserver = psycopg.connect(
+            user = 'postgres',
+            password = self.POSTGRES_PASSWORD,
+            host = 'localhost',
+            port = '5432')
+        dbserver.autocommit = True
+        cursor = dbserver.cursor()
+        try:
+            cursor.execute('CREATE DATABASE exoplanet_habitability')
+        except:
+            cursor.execute('DROP DATABASE exoplanet_habitability')
+            cursor.execute('CREATE DATABASE exoplanet_habitability')
+
+
+    # Docker compose up
+    def data_to_postgres(self):
+        engine = create_engine(self.engine)
+        tables = ['habitable_data', 'planet_data', 'planet_detection_data', 'planet_stellar_relation', 'stellar_data', 'transit_data']
+        for t in tables:
+            data = pd.read_csv(f'data/processed/{t}.csv')
+            data.to_sql(f'{t}', con=engine, index=False, chunksize=1000, if_exists='replace')
+    

@@ -1,10 +1,9 @@
-"""Run the data pulls, processing and database load for the exoplanet habitability project.
+"""Run the data pulls, processing and database load for the exoplanet habitability dashboard.
 
 Usage (from the project root, where .env and data/ live):
     python exoplanet_pull_data.py                        # raw pulls + cleaning + 3NF tables
-    python exoplanet_pull_data.py database               # create and fill PostgreSQL (Docker must be running)
-    python exoplanet_pull_data.py toi_catalog process    # run only the named steps
-
+    python exoplanet_pull_data.py database               # creates and loads the database
+    
 Raw files land in data/raw/, cleaned tables in data/processed/. The three raw pulls
 come first because 'process' reads them. The 'database' steps are opt-in because they
 need the PostgreSQL container from compose.yaml to be up.
