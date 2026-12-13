@@ -10,4 +10,4 @@ WORKDIR /ds6600-dashboard-project
 
 EXPOSE 8050
 
-CMD ["python"]
+CMD ["python", "app.py"]

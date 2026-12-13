@@ -1,29 +1,39 @@
-name: exoplanets-habitability-pipeline
+# Save as .github/workflows/pipeline.yml
+# Runs flow.py on a GitHub-hosted computer every Saturday, reporting to Prefect Cloud
 
-on:
-  schedule:
-    - cron: '37 7 * * 6'     # Saturdays 7:37 UTC (1:37am EST / 2:37am EDT). GitHub cron is always UTC.
+name: exoplanets-habitability-pipeline     # the workflow's display name on the Actions tab
+
+on:                          # lists the triggers, the events that start a run
+  schedule:                  # runs the workflow timer on a schedule
+    - cron: '37 7 * * 6'     # Saturdays 7:37 UTC (1:37am EST / 2:37am EDT). GitHub cron is always UTC
   workflow_dispatch:         # adds a "Run workflow" button on the Actions tab, for testing
 
-jobs:
-  run-flow:
-    runs-on: ubuntu-latest   # comes with Docker and docker compose
+jobs:                        # contains the units of work. Separate jobs run on separate machines, at the same time unless one uses needs: to wait for another
+  run-flow:                  # is this job's ID, a name you choose. It's the only job here.
+    runs-on: ubuntu-latest   # the type of machine. ubuntu-latest is GitHub's current Ubuntu Linux virtual machine, which comes with Docker, Docker Compose, and git.
     timeout-minutes: 350     # GitHub stops any job at 6 hours
 
-    steps:
+    steps:                   # lists the steps, which run one after another, top to bottom. If one fails, the rest are skipped
+      # runs a ready-made action, a reusable step published on GitHub. 
+      # actions/checkout copies your repo's files onto the runner, using the commit that started this run. 
+      # @v4 pins the action's major version so its behavior doesn't change unexpectedly. Without this step the machine is empty, and there's no flow.py to run
       - uses: actions/checkout@v4
 
+      # actions/setup-python installs Python and puts python and pip on the PATH.
+      # @v5 pins the action's major version so its behavior doesn't change unexpectedly.
       - uses: actions/setup-python@v5
+        # passes settings to the action; here, which Python version to install.
+        # '3.14' specifies Python 3.14.
         with:
           python-version: '3.14'
 
-      - name: Install pipeline packages
-        run: pip install -r requirements-pipeline.txt
+      - name: Install pipeline packages # is the label this step gets in the run log
+        run: pip install -r requirements-pipeline.txt # executes a shell command on the runner Ubuntu. This installs every package listed in requirements-pipeline.txt
 
       # .env is gitignored, so it isn't in the checkout. Rebuild it from repository secrets.
       # compose.yaml needs it (env_file: .env), and so does exoplanets.py (dotenv).
-      - name: Write .env from secrets
-        env:
+      - name: Write .env from secrets                                             # the step's label
+        env:                                                                      # sets environment variables for this step only
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           NEON_DATABASE_URL_UNPOOLED: ${{ secrets.NEON_DATABASE_URL_UNPOOLED }}
         run: |
@@ -32,8 +42,8 @@ jobs:
             echo "NEON_DATABASE_URL_UNPOOLED=$NEON_DATABASE_URL_UNPOOLED"
           } > .env
 
-      - name: Run the Prefect flow
-        env:
+      - name: Run the Prefect flow                          # the step's label   
+        env:                                                # sets environment variables for this step only
           PREFECT_API_URL: ${{ secrets.PREFECT_API_URL }}   # sends the run to your Cloud workspace
           PREFECT_API_KEY: ${{ secrets.PREFECT_API_KEY }}
-        run: python flow.py 
+        run: python flow.py  # runs your pipeline. If the flow fails, python exits with an error code, the step fails, and GitHub marks the run with a red ✗ and, for scheduled runs, emails you.
