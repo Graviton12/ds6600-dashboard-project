@@ -148,24 +148,32 @@ pytest
 ## Repository layout
 
 ```
-data/raw/          untouched source data, never edited
-data/processed/    derived data, reproducible from raw
-data/sample/       small committed sample of the raw data and processed data the tests run against
-.github/workflows  contains pipeline.yml and tests.yml
-src/               pipeline code
-tests/             validation checks and unit tests
-docs/              database documentation, notes
-.env               every variable this project needs
+data/raw/                   # untouched source data, never edited
+data/processed/             # derived data, reproducible from raw
+data/sample/raw/            # small committed sample of the raw data the tests run against
+data/sample/processed/      # small committed sample of the processed data the tests run against
+.github/workflows           # contains pipeline.yml and tests.yml
+src/                        # pipeline code
+tests/                      # validation checks and unit tests
+docs/                       # database documentation, notes
+tests/                      # validation checks and unit tests
+.env                        # every variable this project needs
 ```
 
-**`data/raw/` is deliberately not committed** if your raw data is large or its license prohibits redistribution. If that's your situation, delete this sentence and say instead where the raw data actually lives and how someone would obtain it.
+* **`data/raw/`** is committed in the GitHub repository
+* **`data/processed/`** is committed in the GitHub repository
+* **`data/sample/raw/`** is committed in the GitHub repository
+* **`data/sample/processed/`** is committed in the GitHub repository
 
 ## Limitations
 
-* Some planet masses are estimated from their radius instead of measured. Likewise, some planet radii are estimated from their mass instead of measured.
-* Orbital velocity is calculated from period and distance, assuming a circular orbit.
-* Some spectral types are estimated based on their observed properties including stellar luminosity, temperature, mass, and radius.
-* NASA Exoplanet Archive updates more frequently than the Habitable Worlds Catalog, so the dashboard will not reflect the true number of confirmed exoplanets in real time. There is a delay of a few weeks. 
+* **Estimated masses and radii.** Some planet masses are estimated from radius, and some radii from mass, rather than measured. Where the NASA Exoplanet Archive has no value, the gap is filled from the Habitable Worlds Catalog.
+* **Estimated spectral types.** Missing spectral types are first filled from the Habitable Worlds Catalog. Any still missing are assigned from stellar effective temperature, mass, radius and luminosity using rule-based ranges, so some assignments may differ from a measured classification.
+* **Orbital velocity** is not stored in the database. The dashboard calculates it from orbital period and semi-major axis, assuming a circular orbit.
+* **Partial transit coverage.** The TOI catalog is joined on TIC identifier and orbital period, with periods rounded to 4 decimal places. The two sources may report slightly different periods, so some TESS objects may not match, and planets not observed by TESS have no transit data. The transit data should be treated as a subset of the planets. The TOI catalog also lists candidates and false positives as well as confirmed planets, so check the disposition column.
+* **Only planets in both sources are included.** NASA Exoplanet Archive and Habitable Worlds Catalog records are matched on planet name, and planets missing from either one are dropped. The dataset is therefore a snapshot from the last pipeline run, and its planet count can be lower than the archive's current total of confirmed exoplanets.
+* **One parameter set per planet.** Only the archive's default parameter set is used, and host star values come from one row per star, so values from other publications are not shown.
+* **Earth Similarity Index and habitability class** come from the Habitable Worlds Catalog and are not recalculated. They are separate measures, and a higher Earth Similarity Index does not imply greater habitability potential.
 
 ## Use of generative AI
 
