@@ -239,7 +239,7 @@ app = Dash(__name__, external_stylesheets=external_stylesheets)
 # -- Populate the Dashboard's layout
 app.layout = html.Div(
     [
-        html.H1('Exoplanet Potential Habitability and Earth-Like Similarity Dashboard'),
+        html.H1('Exoplanet Potential Habitability and Earth-Like Similarity Dashboard', style={'textAlign': 'center'}),
         dcc.Dropdown(id = 'dropdown', options=dropdown_options, value=default_planet, style={'marginBottom': '20px', 'color': '#212529'}),
         dcc.Tabs(
             [
@@ -249,12 +249,13 @@ app.layout = html.Div(
                                 dcc.Graph(id='mass_radius_scatter', style={'height': '500px', 'marginBottom': '40px'}), 
                                 dcc.Graph(id='distance_temp_scatter', style={'height': '500px', 'marginBottom': '40px'}),
                                 dcc.Graph(id='period_radius_scatter', style={'marginBottom': '40px'}),
-                                dcc.Graph(id='transit_duration_scatter')], md=8),
+                                ], md=8),
                             dbc.Col([
                                 html.Div(id='planet_table', style={'marginBottom': '30px'}),
                                 dcc.Graph(id='planet_type_donut', style={'marginBottom': '30px'}),
                                 dcc.Graph(id='temp_class_donut')], md=4),
                         ]),
+                        dcc.Graph(id='transit_duration_scatter', style={'marginTop': '20px'}),
                         html.H2('Exoplanet Comparison by Parameter', style={'marginTop': '40px', 'textAlign': 'center'}),
                         dcc.Graph(id='histogram_grid'), 
                 ]),
@@ -301,6 +302,14 @@ app.layout = html.Div(
                         ], md=4),
                     ]),
                 ]),
+                dcc.Tab(label = 'General Data Trends', children = [
+                    dcc.Graph(id='mass_category_bar', style={'marginTop': '20px', 'marginBottom': '40px'}),
+                    dcc.Graph(id='radius_category_bar', style={'marginBottom': '20px'}),
+                    html.P('Planets are grouped by mass (Mp, Earth masses) and by radius (Rp, Earth radii). The selected '
+                           'planet\'s bar is outlined in white. Some masses are estimated from the planet\'s radius, and '
+                           'some radii are estimated from its mass.',
+                           style={'fontSize': '0.9em', 'opacity': '0.8', 'marginBottom': '40px'}),
+                ]),
                 ]
             ),
         # -- About section: author and data sources
@@ -308,28 +317,28 @@ app.layout = html.Div(
         dbc.Row([
             dbc.Col([
                 html.H4('About this dashboard'),
-                html.P('This dashboard was created by Samia Mahmood and Simran Kaur for DS 6600: Data Engineering, '
+                html.P('This dashboard was created by Samia Mahmood and Simran Kaur for DS 6600: Data Engineering Data Management and Visualization, '
                        'This dashboard allows users to select any confirmed exoplanet and explores its planetary '
                        'features and host star\'s stellar features. The goal is to compare these features to that of the Earth '
                        'and the Sun to provide insight into Earth-Like similarity. It also explores '
                        'habitability potential for these exoplanets based on the interaction between the planet and its host star.' 
                        'The dashboard provides a comprehensive view of exoplanet data trends, allowing users to make informed comparisons and assessments.'),
-                html.P('Data was pulled from the sources on the right with a Prefect pipeline, cleaned and '
-                       'merged into a set of normalized tables, and stored in a PostgreSQL database hosted on Neon. '
-                       'The code is available on ',
-                       style={'display': 'inline'}),
-                html.A('GitHub', href='https://github.com/Graviton12/ds6600-dashboard-project',
-                       target='_blank', style={'display': 'inline', 'color': '#4da6ff'}),
-                html.Span('. '),
-                html.P('About Samia Mahmood: ',
-                       style={'display': 'inline'}),
-                html.A('LinkedIn', href='https://www.linkedin.com/in/samia-mahmood-29447b2a5',
-                       target='_blank', style={'display': 'inline', 'color': '#4da6ff'}),
-                html.Span('. '),
-                html.P('About Simran Kaur: ',
-                       style={'display': 'inline'}),
-                html.A('LinkedIn', href='https://www.linkedin.com/in/simran-kaur-911975400',
-                        target='_blank', style={'display': 'inline', 'color': '#4da6ff'}),
+                html.P(['Data was pulled from the sources on the right with a Prefect pipeline, cleaned and '
+                        'merged into a set of normalized tables, and stored in a PostgreSQL database hosted on Neon. '
+                        'The code is available on ',
+                        html.A('GitHub', href='https://github.com/Graviton12/ds6600-dashboard-project',
+                               target='_blank', style={'color': '#4da6ff'}),
+                        '.']),
+                html.P('Connect with the Authors Samia Mahmood and Simran Kaur: ',
+                       style={'marginBottom': '10px'}),
+                html.Ul([ 
+                    html.Li(['Samia Mahmood: ',
+                             html.A('LinkedIn', href='https://www.linkedin.com/in/samia-mahmood-29447b2a5',
+                                    target='_blank', style={'color': '#4da6ff'})]),
+                    html.Li(['Simran Kaur: ',
+                             html.A('LinkedIn', href='https://www.linkedin.com/in/simran-kaur-911975400',
+                                    target='_blank', style={'color': '#4da6ff'})]),
+                ]),
             ], md=6),
             dbc.Col([
                 html.H4('Data sources'),
@@ -351,11 +360,14 @@ app.layout = html.Div(
                              'Habitability Laboratory (PHL) at the University of Puerto Rico at Arecibo.']),
                 ]),
                 html.P('Notes: some planet masses are estimated from their radius instead of measured. '
+                       'Likewise, some planet radii are estimated from their mass instead of measured. '
                        'Orbital velocity is calculated from period and distance, assuming a circular orbit. '
-                       'Earth is shown for reference using standard values.',
+                       'Some spectral types are estimated based on their observed properties including stellar luminosity, temperature, mass, and radius. '
+                       'Earth and Sun are both shown for reference using standard values.',
                        style={'fontSize': '0.9em', 'opacity': '0.8'}),
             ], md=6),
-        ], style={'marginBottom': '40px'}),
+        ], 
+        style={'paddingBottom': '40px', 'paddingLeft': '15px', 'paddingRight': '15px'}),
     ]
 )
 
@@ -422,7 +434,8 @@ def scatter(selected_planet):
         legend=dict(orientation='h', y=-0.25),
         legend2=dict(orientation='v', x=1.02, y=1, xanchor='left', yanchor='top'),
         margin=dict(r=160),
-        title_font_size=24)
+        title_font_size=24,
+        title_x=0.5)
     return fig
 
 # -- Orbital distance vs. equilibrium temperature scatterplot callback
@@ -487,7 +500,8 @@ def distance_temp_scatter(selected_planet):
     legend=dict(orientation='h', y=-0.25),
     legend2=dict(orientation='v', x=1.02, y=1, xanchor='left', yanchor='top'),
     margin=dict(r=160),
-    title_font_size=24)
+    title_font_size=24,
+    title_x=0.5)
     return fig
 
 # -- Orbital period vs. radius scatterplot callback
@@ -551,7 +565,8 @@ def period_radius_scatter(selected_planet):
         legend=dict(orientation='h', y=-0.25),
         legend2=dict(orientation='v', x=1.02, y=1, xanchor='left', yanchor='top'),
         margin=dict(r=160),
-        title_font_size=24)
+        title_font_size=24,
+        title_x=0.5)
     return fig
 
 # -- Transit duration vs. orbital period scatterplot callback
@@ -615,7 +630,8 @@ def transit_duration_scatter(selected_planet):
         legend=dict(orientation='h', y=-0.25),
         legend2=dict(orientation='v', x=1.02, y=1, xanchor='left', yanchor='top'),
         margin=dict(r=160),
-        title_font_size=24)
+        title_font_size=24,
+        title_x=0.5)
     return fig
 
 # -- Planet profile table callback
@@ -682,6 +698,7 @@ def make_donut(column, title, selected_planet):
     fig.update_layout(
         showlegend=False,
         title_font_size=24,
+        title_x=0.5,
         height=400,
         margin=dict(t=80, b=40, l=90, r=90),
         annotations=[dict(text=f'This planet:<br><b>{selected_category}</b>',
@@ -919,7 +936,7 @@ def host_metallicity(selected_planet, comparison_hosts):
     ratios = data['stellar_metallicity_ratio'].fillna('unspecified').astype(str)
 
     fig = go.Figure()
-    fig.update_layout(template='plotly_dark', title='Host Star Metallicity Comparison', title_font_size=24,
+    fig.update_layout(template='plotly_dark', title='Host Star Metallicity Comparison', title_font_size=24, title_x=0.5,
                       height=max(350, 45 * len(data) + 150),
                       margin=dict(l=30, r=35, t=65, b=55), showlegend=False)
     fig.update_yaxes(type='category', automargin=True, title='Host star')
@@ -1013,7 +1030,7 @@ def stellar_comparison(selected_planet, xcol, ycol, xlabel, ylabel, title, detai
         yaxis=dict(type='log', title=ylabel),
         legend=dict(title='Spectral type', orientation='h', y=-0.24),
         legend2=dict(x=1.02, y=1, xanchor='left', yanchor='top'),
-        margin=dict(r=155, t=95, b=110), title_font_size=24)
+        margin=dict(r=155, t=95, b=110), title_font_size=24, title_x=0.5)
     return fig
 
 # -- Stellar mass vs. stellar radius scatterplot callback
@@ -1080,6 +1097,183 @@ def star_table(selected_planet):
     ])
 
 # ---------- End of Host Stars Features Tab --------------
+
+# ---------- General Data Trends Tab --------------
+
+# -- Mass categories: (name, range label, bar color). The order here is the order of the bars.
+MASS_CATEGORIES = [
+    ('Dwarf-like',        'Mp < 1',          '#B0BEC5'),
+    ('Earth-like',        '1 ≤ Mp < 2',      '#03A9F4'),
+    ('Super-Earth-like',  '2 ≤ Mp < 8',      'darkblue'),
+    ('Neptune-like',      '8 ≤ Mp ≤ 40',     'yellowgreen'),
+    ('Super-Neptune-like','40 < Mp ≤ 80',    'green'),
+    ('Saturn-like',       '80 < Mp ≤ 150',   'orange'),
+    ('Super-Saturn-like', '150 < Mp < 318',  'orangered'),
+    ('Jupiter-like',      '318 ≤ Mp ≤ 3180', 'palevioletred'),
+    ('Super-Jupiter-like','Mp > 3180',       'maroon'),
+]
+MASS_NAMES = [name for name, rng, color in MASS_CATEGORIES]
+
+# -- Assign a planet mass (Earth masses) to a category, using the same cutoffs as the notebook
+def mass_category(mass):
+    if pd.isna(mass):
+        return None
+    if mass < 1:
+        return 'Dwarf-like'
+    if mass < 2:
+        return 'Earth-like'
+    if mass < 8:
+        return 'Super-Earth-like'
+    if mass <= 40:
+        return 'Neptune-like'
+    if mass <= 80:
+        return 'Super-Neptune-like'
+    if mass <= 150:
+        return 'Saturn-like'
+    if mass < 318:
+        return 'Super-Saturn-like'
+    if mass <= 3180:
+        return 'Jupiter-like'
+    return 'Super-Jupiter-like'
+
+# -- Load every planet's mass once; the category counts don't change with the dropdown
+mass_df = (pd.read_sql_query('SELECT planet_name, planet_mass_earth_mass FROM planet_data', con=engine)
+           .drop_duplicates('planet_name'))
+mass_df['planet_mass_earth_mass'] = pd.to_numeric(mass_df['planet_mass_earth_mass'], errors='coerce')
+mass_df['mass_category'] = mass_df['planet_mass_earth_mass'].apply(mass_category)
+mass_counts = mass_df['mass_category'].value_counts().reindex(MASS_NAMES, fill_value=0)
+
+# -- Mass category bar chart callback: how many planets are in each category, and where the selected planet falls
+@app.callback(Output(component_id='mass_category_bar', component_property='figure'),
+              Input(component_id='dropdown', component_property='value'))
+
+def mass_category_bar(selected_planet):
+    counts = mass_counts.tolist()
+    total = sum(counts)
+    labels = [f'{name}<br>({rng})' for name, rng, color in MASS_CATEGORIES]
+    colors = [color for name, rng, color in MASS_CATEGORIES]
+
+    # which category the selected planet is in (None if it has no mass)
+    selected = mass_df[mass_df['planet_name'] == selected_planet]
+    selected_mass = selected['planet_mass_earth_mass'].iloc[0] if len(selected) > 0 else np.nan
+    selected_category = mass_category(selected_mass)
+
+    fig = go.Figure(go.Bar(
+        x=labels, y=counts,
+        text=[f'{n:,}<br>({n / total * 100:.1f}%)' for n in counts], textposition='outside',
+        hovertemplate='%{x}<br>%{y:,} planets<extra></extra>',
+        # outline the selected planet's bar in white
+        marker=dict(color=colors,
+                    line=dict(color=['white' if name == selected_category else 'rgba(0,0,0,0)' for name in MASS_NAMES],
+                              width=[4 if name == selected_category else 0 for name in MASS_NAMES]))))
+
+    if selected_category:
+        i = MASS_NAMES.index(selected_category)
+        # callout above the selected planet's bar (yshift lifts the arrow tip above the count label)
+        fig.add_annotation(x=labels[i], y=counts[i], yshift=40, ax=0, ay=-45,
+                           text=f'<b>{selected_planet}</b><br>{selected_mass:.3g} Earth masses',
+                           showarrow=True, arrowhead=2, arrowwidth=2, arrowcolor='white',
+                           font=dict(color='white'), bgcolor='green', bordercolor='white', borderpad=4)
+    else:
+        fig.add_annotation(text=f'No mass data for {selected_planet}',
+                           xref='paper', yref='paper', x=0.5, y=0.97, showarrow=False)
+
+    fig.update_layout(
+        template='plotly_dark', height=650, showlegend=False,
+        title=f'Distribution of {total:,} of All {len(mass_df):,} Confirmed Exoplanets by Mass Category',
+        title_font_size=24,
+        title_x=0.5,
+        xaxis_title='Mass category (Mp in Earth masses)',
+        yaxis=dict(title='# of exoplanets', range=[0, max(counts) * 1.4]),   # headroom for the labels and callout
+        margin=dict(t=80, b=60, l=60, r=40))
+    return fig
+
+# -- Radius categories: (name, range label, bar color). The order here is the order of the bars.
+RADIUS_CATEGORIES = [
+    ('Earth-like',        'Rp ≤ 1.5',      '#03A9F4'),
+    ('Super-Earth-like',  '1.5 < Rp ≤ 2',  'darkblue'),
+    ('Neptune-like',      '2 < Rp ≤ 4',    'yellowgreen'),
+    ('Super-Neptune-like','4 < Rp ≤ 6',    'green'),
+    ('Saturn-like',       '6 < Rp ≤ 9',    'orange'),
+    ('Super-Saturn-like', '9 < Rp ≤ 11',   'orangered'),
+    ('Jupiter-like',      '11 < Rp ≤ 15',  'palevioletred'),
+    ('Super-Jupiter-like','Rp > 15',       'maroon'),
+]
+RADIUS_NAMES = [name for name, rng, color in RADIUS_CATEGORIES]
+
+# -- Assign a planet radius (Earth radii) to a category, using the same cutoffs as the notebook
+def radius_category(radius):
+    if pd.isna(radius):
+        return None
+    if radius <= 1.5:
+        return 'Earth-like'
+    if radius <= 2:
+        return 'Super-Earth-like'
+    if radius <= 4:
+        return 'Neptune-like'
+    if radius <= 6:
+        return 'Super-Neptune-like'
+    if radius <= 9:
+        return 'Saturn-like'
+    if radius <= 11:
+        return 'Super-Saturn-like'
+    if radius <= 15:
+        return 'Jupiter-like'
+    return 'Super-Jupiter-like'
+
+# -- Load every planet's radius once; the category counts don't change with the dropdown
+rad_df = (pd.read_sql_query('SELECT planet_name, planet_rad_earth_rad FROM planet_data', con=engine)
+          .drop_duplicates('planet_name'))
+rad_df['planet_rad_earth_rad'] = pd.to_numeric(rad_df['planet_rad_earth_rad'], errors='coerce')
+rad_df['radius_category'] = rad_df['planet_rad_earth_rad'].apply(radius_category)
+radius_counts = rad_df['radius_category'].value_counts().reindex(RADIUS_NAMES, fill_value=0)
+
+# -- Radius category bar chart callback: how many planets are in each category, and where the selected planet falls
+@app.callback(Output(component_id='radius_category_bar', component_property='figure'),
+              Input(component_id='dropdown', component_property='value'))
+
+def radius_category_bar(selected_planet):
+    counts = radius_counts.tolist()
+    total = sum(counts)
+    labels = [f'{name}<br>({rng})' for name, rng, color in RADIUS_CATEGORIES]
+    colors = [color for name, rng, color in RADIUS_CATEGORIES]
+
+    # which category the selected planet is in (None if it has no radius)
+    selected = rad_df[rad_df['planet_name'] == selected_planet]
+    selected_radius = selected['planet_rad_earth_rad'].iloc[0] if len(selected) > 0 else np.nan
+    selected_category = radius_category(selected_radius)
+
+    fig = go.Figure(go.Bar(
+        x=labels, y=counts,
+        text=[f'{n:,}<br>({n / total * 100:.1f}%)' for n in counts], textposition='outside',
+        hovertemplate='%{x}<br>%{y:,} planets<extra></extra>',
+        # outline the selected planet's bar in white
+        marker=dict(color=colors,
+                    line=dict(color=['white' if name == selected_category else 'rgba(0,0,0,0)' for name in RADIUS_NAMES],
+                              width=[4 if name == selected_category else 0 for name in RADIUS_NAMES]))))
+
+    if selected_category:
+        i = RADIUS_NAMES.index(selected_category)
+        # callout above the selected planet's bar (yshift lifts the arrow tip above the count label)
+        fig.add_annotation(x=labels[i], y=counts[i], yshift=40, ax=0, ay=-45,
+                           text=f'<b>{selected_planet}</b><br>{selected_radius:.3g} Earth radii',
+                           showarrow=True, arrowhead=2, arrowwidth=2, arrowcolor='white',
+                           font=dict(color='white'), bgcolor='green', bordercolor='white', borderpad=4)
+    else:
+        fig.add_annotation(text=f'No radius data for {selected_planet}',
+                           xref='paper', yref='paper', x=0.5, y=0.97, showarrow=False)
+
+    fig.update_layout(
+        template='plotly_dark', height=650, showlegend=False,
+        title=f'Distribution of {total:,} of All {len(rad_df):,} Confirmed Exoplanets by Radius Category',
+        title_font_size=24,
+        title_x=0.5,
+        xaxis_title='Radius category (Rp in Earth radii)',
+        yaxis=dict(title='# of exoplanets', range=[0, max(counts) * 1.4]),   # headroom for the labels and callout
+        margin=dict(t=80, b=60, l=60, r=40))
+    return fig
+
+# ---------- End of General Data Trends Tab --------------
 
 # -- run the dashboard
 if __name__ == '__main__':
