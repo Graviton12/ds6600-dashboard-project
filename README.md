@@ -18,7 +18,7 @@ This dashboard will let users such students, educators, researchers, and those i
 |---|---|---|---|
 | NASA Exoplanet Archive | Provides planetary, stellar, and detection method features for confirmed exoplanets | Bulk CSV with TAP Query | Public Domain (CC0) for NASA-led mission data |
 | TESS Object of Interest (TOI) Catalog | Provides transiting data for confirmed planets and their associated host stars detected by the TESS telescope. | Bulk CSV with TAP Query | Public Domain (CC0) for NASA-led mission data |
-| Planetary Habitable Worlds Catalog | Provides planetary, stellar, Earth-Like Similarity (ESI), and habitability potential features for confirmed exoplanets. | Bulk CSV with TAP Query | CC BY-NC-SA 3.0. Requires attribution, prohibits commercial use |
+| Planetary Habitable Worlds Catalog | Provides planetary, stellar, Earth-Like Similarity (ESI), and habitability potential features for confirmed exoplanets. | Bulk CSV | CC BY-NC-SA 3.0. Requires attribution, prohibits commercial use |
 
 #### Source #1 - NASA Exoplanet Archive:
 * NASA Exoplanet Archive using TAP query with astroquery package in Python: https://exoplanetarchive.ipac.caltech.edu/ 
