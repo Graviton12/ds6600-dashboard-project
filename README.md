@@ -39,7 +39,7 @@ This dashboard will let users such students, educators, researchers, and those i
 * No credentials required.
 
 #### Source #3 - Planetary Habitable Worlds Catalog:
-* Habitable Worlds Catalog using URL of download table: https://phl.upr.edu/hwc 
+* Habitable Worlds Catalog using a bulk CSV download URL: https://phl.upr.edu/hwc 
 * Operated by the Habitable Worlds Catalog (HWC), maintained by the Planetary Habitability Laboratory (PHL) at the University of Puerto Rico at Arecibo. Important caveat, some properites contain large uncertainties in mesuaement due to observational/instrumental constraints of exoplanet oberservations.
 * The data contains a user guide which escribes each column and its defintions in the dataset. Can be accessed here: https://phl.upr.edu/hwc/about
 * For the access method, this will be using the Bulk CSV download using a URL link.
