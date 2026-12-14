@@ -68,7 +68,7 @@ Rename these however you like — just make sure the README matches what's actua
 
 Which engine, how many tables, and what the relationship between them is.
 
-**Documentation:** [your dbdocs.io or GitHub Pages URL]
+**Documentation:** [{dbdocs.io URL}](https://dbdocs.io/ncq3dwvirginiaedu/exoplanet_habitability)
 
 ## Running this yourself
 
