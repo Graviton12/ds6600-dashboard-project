@@ -1,16 +1,16 @@
-# [Your Project Title]
+# Exoplanet Potential Habitability and Earth-Like Similarity Dashboard
 
-> Replace this whole file as you go. The headings are the ones I'll look for when grading, and they're roughly the ones *Data in Brief* asks for, so filling them in during the semester means your final report is half-written by December.
+This dashboard allows users to select any confirmed exoplanet and explores its planetary features and host star's stellar features. The goal is to compare these features to that of the Earth and the Sun to provide insight into Earth-Like similarity. It also explores habitability potential for these exoplanets based on the interaction between the planet and its host star.
 
-One or two sentences: what data this pipeline collects, and what the dashboard lets someone see.
-
-**Live dashboard:** [your Render URL]
+**Live dashboard:** [[your Render URL]](https://exoplanet-habitability-htv5.onrender.com/)
 
 ---
 
 ## What this project does
 
 A paragraph. What question motivated it, what data you collect, and what a visitor to the dashboard can find out. Write this for someone who has never heard of your topic.
+
+The dashboard provides a comprehensive view of exoplanet data trends, allowing users to make informed comparisons and assessments
 
 ## Data sources
 
@@ -19,6 +19,33 @@ A paragraph. What question motivated it, what data you collect, and what a visit
 | *e.g. Example.gov API* | *daily observations, 2019–present* | *REST API, key required* | *public domain* |
 | | | | |
 | | | | |
+
+#### Source #1 - NASA Exoplanet Archive:
+* Ooperated by the California Institute of Technology (CalTech), under contract with the National Aeronautics and Space Administration (NASA) under the Exoplanet Exploration Program.
+* The data contains a codebook which states the variables and their definitions. The public URL can be accessed here: https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html?utm_source=chatgpt.com
+* For the access method, this will be using the Bulk CSV download through an API/TAP query using the astroquery module.
+* Publicly funded NASA data service and unless stated, is licenced as Creative Commons 0 (CC0) with no restricitons. This can be referenced in: https://science.data.nasa.gov/about/license?utm_source=chatgpt.com as well as in: https://casrai.org/guides/nasa-exoplanet-archive and requests acknowledgment and citation when its data or services are used in published work. This can be refernced in: https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html 
+* Yes data can be republished.
+* No credentials required.
+* Provides planetary, stellar, and detection method features for confirmed exoplanets
+
+#### Source #2 - TESS Object of Interest (TOI) Catalog:
+* Operated by the TESS Science Office (TSO) at Massachusetts Institute of Technology (MIT), as part of NASA's Transiting Exoplanet Survey Satellite (TESS) mission.
+* The data contains a user guide which describes each column and its defintions in the dataset. Can be accessed here: https://tess.mit.edu/toi-releases/toi-release-notes/
+* For the access method, this will be using the Bulk CSV download through an API/TAP query using the astroquery module.
+* Publicly released by TESS and MIT on the TESS Exoplanet Vetter platform. Acknowledgment and citation when its data or services are used in published work. This can be referenced in: https://tess.mit.edu/toi-releases/toi-release-notes/ 
+* Data can be republished.
+* No credentials required.
+* Provides transiting data for confirmed planets and their associated host stars detected by the TESS telescope.
+
+#### Source #3 - Planetary Habitable Worlds Catalog:
+* Operated by the Habitable Worlds Catalog (HWC), maintained by the Planetary Habitability Laboratory (PHL) at the University of Puerto Rico at Arecibo. Important caveat, some properites contain large uncertainties in mesuaement due to observational/instrumental constraints of exoplanet oberservations.
+* The data contains a user guide which escribes each column and its defintions in the dataset. Can be accessed here: https://phl.upr.edu/hwc/about
+* For the access method, this will be using the Bulk CSV download using a URL link.
+* The data is licensed under Creative Commons Attribution NonCommercial ShareAlike 3.0 Unported (CC BY-NC-SA 3.0). This can be referenced here: https://phl.upr.edu/phl-website-content-license and data must not be used for commercial use.
+* Data can be republished.
+* No credentials required.
+* Provides planetary, stellar, Earth-Like Similarity (ESI), and habitability potential features for confirmed exoplanets
 
 At least two sources with a relationship between them — that's a project requirement, and it's where the interesting problems live.
 
@@ -92,8 +119,8 @@ What this data doesn't cover, what your entity matching probably missed, which n
 
 ## Use of generative AI
 
-Required with the final submission, for both text and code. "I did not use generative AI" is a fine statement if it's true. AI-assisted commits should carry an `Assisted-by:` trailer.
+Claude Sonnet 5.5 was used to handle callback errors during the pipeline construction process. It was also used to verify formatting consistency for callback functions within the app.py file.
 
 ## License
 
-Pick one, or state that the code is unlicensed and the data belongs to its original sources.
+GNU Affero General Public License v3.0 (GNU AGPLv3).
