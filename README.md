@@ -57,7 +57,7 @@ Raw → cleaned → loaded → served. The data work lives in one class (`exopla
    - **Habitable Worlds Catalog (PHL, University of Puerto Rico at Arecibo)**: no API. Read directly from the catalog's bulk CSV download URL with `pandas`
 2. **Transform**: `make_exoplanet_data` cleans and merges the raw files into `data/processed/exoplanet_with_toi.csv`.
    - NASA and HWC are joined one-to-one on planet name, and only planets in both are kept.
-   - TOI is left-joined on TIC ID plus orbital period.
+   - TOI is left-joined (many-to-one) on TIC ID plus orbital period.
    - Missing mass, radius and spectral type are filled from HWC.
    - Remaining spectral types are imputed from temperature, mass, radius and luminosity, then standardized.
    - `make_tables` then splits the result into six 3NF tables (`planet_data`, `stellar_data`, `habitable_data`, `planet_stellar_relation`, `transit_data`, `planet_detection_data`) as CSVs in `data/processed/`.
