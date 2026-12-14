@@ -66,15 +66,15 @@ Raw → cleaned → loaded → served. The data work lives in one class (`exopla
 5. **Serve**: the Dash app reads from Neon and is containerized for deployment.
 
 ```
-exoplanets.py                 class with every pipeline step (pull data, clean data, create data tables, create database, load database)
-exoplanets_pull_data.py       runs the steps in order from the command line
-flow.py                       Prefect flow: same steps in parallel, then Docker, load and Neon deploy
-app.py                        the Dash dashboard (reads from Neon via NEON_DATABASE_URL_POOLED)
-exoplanet_habitability.dump   snapshot of the finished database (written by flow.py, restored into Neon)
-compose.yaml                  local PostgreSQL 18 container (plus the dashboard app container)
-Dockerfile                    builds the dashboard image (installs requirements.txt, runs app.py on port 8050)
-requirements.txt              dashboard dependencies
-requirements-pipeline.txt     pipeline dependencies
+src/exoplanets.py                 class with every pipeline step (pull data, clean data, create data tables, create database, load database)
+src/exoplanets_pull_data.py       runs the steps in order from the command line
+src/flow.py                       Prefect flow: same steps in parallel, then Docker, load and Neon deploy
+src/app.py                        the Dash dashboard (reads from Neon via NEON_DATABASE_URL_POOLED)
+src/exoplanet_habitability.dump   snapshot of the finished database (written by flow.py, restored into Neon)
+src/compose.yaml                  local PostgreSQL 18 container (plus the dashboard app container)
+src/Dockerfile                    builds the dashboard image (installs requirements.txt, runs app.py on port 8050)
+src/requirements.txt              dashboard dependencies
+src/requirements-pipeline.txt     pipeline dependencies
 ```
 
 ### Running pipeline
@@ -98,22 +98,44 @@ The data is stored in a PostgreSQL 18 database (`exoplanet_habitability`) made u
 
 ### What you need
 
-Credentials for the sources listed above. Copy `.env.example` to `.env` and fill in your own values:
+Credentials for the sources listed above are accessed with a `.env` file which houses all the API keys, Postgres key, Prefect keys, and Neon keys,
 
 ```
-cp .env.example .env
+.env
 ```
 
-Never commit `.env` — it's already in `.gitignore`. If you accidentally commit a real key, tell Prof. Kropko so it can be rotated. That's the actual fix; deleting the line doesn't remove it from the history.
+Never commit `.env` — it's already in `.gitignore`.
 
-### Running it
+**Before you start**
 
+- Docker is running.
+- A `.env` file in the project root with `POSTGRES_PASSWORD`, `NEON_DATABASE_URL_UNPOOLED` (used by the restore) and `NEON_DATABASE_URL_POOLED` (used by the dashboard).
+- Pipeline dependencies installed: `pip install -r requirements-pipeline.txt`
+
+**Step 1: build the data (must happen first).** The dashboard has nothing to show until the database is loaded, so run the pipeline once:
+
+```bash
+python flow.py
 ```
+
+A full run takes roughly **1-2 minutes**, mostly the three live pulls from NASA and the Habitable Worlds Catalog. It writes:
+
+- `data/raw/`: three Parquet files (one per source)
+- `data/processed/`: `exoplanet_with_toi.csv` plus the six 3NF table CSVs
+- a fresh `exoplanet_habitability` database in the local PostgreSQL container
+- `exoplanet_habitability.dump`, a snapshot of that database
+- the same data restored into Neon, which replaces whatever tables are already there
+
+There are no migrations. `create_database` drops and recreates the local database on every run, so reruns start clean.
+
+**Step 2: start the dashboard**
+
+```bash
 docker compose build
 docker compose up
 ```
 
-Say roughly how long a full run takes and what it writes. If there's a step that has to happen first — a database migration, an initial backfill — say so here.
+Then open http://localhost:8050.
 
 ### Running the tests
 
@@ -128,18 +150,22 @@ pytest
 ```
 data/raw/          untouched source data, never edited
 data/processed/    derived data, reproducible from raw
-data/sample/       small committed sample the tests run against
+data/sample/       small committed sample of the raw data and processed data the tests run against
+.github/workflows  contains pipeline.yml and tests.yml
 src/               pipeline code
 tests/             validation checks and unit tests
 docs/              database documentation, notes
-.env.example       every variable this project needs, with placeholder values
+.env               every variable this project needs
 ```
 
 **`data/raw/` is deliberately not committed** if your raw data is large or its license prohibits redistribution. If that's your situation, delete this sentence and say instead where the raw data actually lives and how someone would obtain it.
 
 ## Limitations
 
-What this data doesn't cover, what your entity matching probably missed, which numbers a reader shouldn't lean on. Being specific here is worth real points on the final report, and it's much easier to write in October, when you've just hit the problem, than in December.
+* Some planet masses are estimated from their radius instead of measured. Likewise, some planet radii are estimated from their mass instead of measured.
+* Orbital velocity is calculated from period and distance, assuming a circular orbit.
+* Some spectral types are estimated based on their observed properties including stellar luminosity, temperature, mass, and radius.
+* NASA Exoplanet Archive updates more frequently than the Habitable Worlds Catalog, so the dashboard will not reflect the true number of confirmed exoplanets in real time. There is a delay of a few weeks. 
 
 ## Use of generative AI
 
