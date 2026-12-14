@@ -16,19 +16,21 @@ This dashboard will let users such students, educators, researchers, and those i
 
 | Source | What it provides | Access | License |
 |---|---|---|---|
-| NASA Exoplanet Archive | Provides planetary, stellar, and detection method features for confirmed exoplanets | Bulk CSV with TAP API Query | Public Domain (CC0) for NASA-led mission data |
-| TESS Object of Interest (TOI) Catalog | Provides transiting data for confirmed planets and their associated host stars detected by the TESS telescope. | Bulk CSV with TAP API Query | Public Domain (CC0) for NASA-led mission data |
-| Planetary Habitable Worlds Catalog | Provides planetary, stellar, Earth-Like Similarity (ESI), and habitability potential features for confirmed exoplanets. | Bulk CSV with TAP API Query | CC BY-NC-SA 3.0. Requires attribution, prohibits commercial use |
+| NASA Exoplanet Archive | Provides planetary, stellar, and detection method features for confirmed exoplanets | Bulk CSV with TAP Query | Public Domain (CC0) for NASA-led mission data |
+| TESS Object of Interest (TOI) Catalog | Provides transiting data for confirmed planets and their associated host stars detected by the TESS telescope. | Bulk CSV with TAP Query | Public Domain (CC0) for NASA-led mission data |
+| Planetary Habitable Worlds Catalog | Provides planetary, stellar, Earth-Like Similarity (ESI), and habitability potential features for confirmed exoplanets. | Bulk CSV with TAP Query | CC BY-NC-SA 3.0. Requires attribution, prohibits commercial use |
 
 #### Source #1 - NASA Exoplanet Archive:
-* Ooperated by the California Institute of Technology (CalTech), under contract with the National Aeronautics and Space Administration (NASA) under the Exoplanet Exploration Program.
+* NASA Exoplanet Archive using TAP query with astroquery package in Python: https://exoplanetarchive.ipac.caltech.edu/ 
+* Operated by the California Institute of Technology (CalTech), under contract with the National Aeronautics and Space Administration (NASA) under the Exoplanet Exploration Program.
 * The data contains a codebook which states the variables and their definitions. The public URL can be accessed here: https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html?utm_source=chatgpt.com
 * For the access method, this will be using the Bulk CSV download through an API/TAP query using the astroquery module.
-* Publicly funded NASA data service and unless stated, is licenced as Creative Commons 0 (CC0) with no restricitons. This can be referenced in: https://science.data.nasa.gov/about/license?utm_source=chatgpt.com as well as in: https://casrai.org/guides/nasa-exoplanet-archive and requests acknowledgment and citation when its data or services are used in published work. This can be refernced in: https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html 
+* Publicly funded NASA data service and unless stated, is licenced as Creative Commons 0 (CC0) with no restricitons. This can be referenced in: https://science.data.nasa.gov/about/license?utm_source=chatgpt.com as well as in: https://casrai.org/guides/nasa-exoplanet-archive and requests acknowledgment and citation when its data or services are used in published work. This can be referenced in: https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html 
 * Yes data can be republished.
 * No credentials required.
 
 #### Source #2 - TESS Object of Interest (TOI) Catalog:
+* NASA Exoplanet Archive: TESS Objects of Interest (TOI) using TAP query with astroquery package in Python: https://exoplanetarchive.ipac.caltech.edu/ 
 * Operated by the TESS Science Office (TSO) at Massachusetts Institute of Technology (MIT), as part of NASA's Transiting Exoplanet Survey Satellite (TESS) mission.
 * The data contains a user guide which describes each column and its defintions in the dataset. Can be accessed here: https://tess.mit.edu/toi-releases/toi-release-notes/
 * For the access method, this will be using the Bulk CSV download through an API/TAP query using the astroquery module.
@@ -37,6 +39,7 @@ This dashboard will let users such students, educators, researchers, and those i
 * No credentials required.
 
 #### Source #3 - Planetary Habitable Worlds Catalog:
+* Habitable Worlds Catalog using URL of download table: https://phl.upr.edu/hwc 
 * Operated by the Habitable Worlds Catalog (HWC), maintained by the Planetary Habitability Laboratory (PHL) at the University of Puerto Rico at Arecibo. Important caveat, some properites contain large uncertainties in mesuaement due to observational/instrumental constraints of exoplanet oberservations.
 * The data contains a user guide which escribes each column and its defintions in the dataset. Can be accessed here: https://phl.upr.edu/hwc/about
 * For the access method, this will be using the Bulk CSV download using a URL link.
@@ -46,16 +49,44 @@ This dashboard will let users such students, educators, researchers, and those i
 
 ## How the pipeline works
 
-Raw → cleaned → loaded → served. A few sentences, or a list of steps, describing what happens in what order and which script does it.
+Raw → cleaned → loaded → served. The data work lives in one class (`exoplanets.py`). Two entry points run it: a plain script (`exoplanets_pull_data.py`) and a Prefect flow (`flow.py`).
+
+1. **Extract**: three pulls write Parquet files to `data/raw/`.
+   - **NASA Exoplanet Archive, Planetary Systems table**: queried through the archive's TAP service with `astroquery` (`NasaExoplanetArchive.query_criteria`). Selects the planetary systems table to access only relevant columns for this dashboard and keeps the default parameter set (`default_flag=1`).
+   - **NASA Exoplanet Archive, TESS Objects of Interest (TOI) catalog**: queried through the archive's TAP service with `astroquery` (`NasaExoplanetArchive.query_criteria`). Selects the the TOI table for transit data to access only relevant columns for this dashboard.
+   - **Habitable Worlds Catalog (PHL, University of Puerto Rico at Arecibo)**: no API. Read directly from the catalog's bulk CSV download URL with `pandas`
+2. **Transform**: `make_exoplanet_data` cleans and merges the raw files into `data/processed/exoplanet_with_toi.csv`.
+   - NASA and HWC are joined one-to-one on planet name, and only planets in both are kept.
+   - TOI is left-joined on TIC ID plus orbital period.
+   - Missing mass, radius and spectral type are filled from HWC.
+   - Remaining spectral types are imputed from temperature, mass, radius and luminosity, then standardized.
+   - `make_tables` then splits the result into six 3NF tables (`planet_data`, `stellar_data`, `habitable_data`, `planet_stellar_relation`, `transit_data`, `planet_detection_data`) as CSVs in `data/processed/`.
+3. **Load**: `create_database` drops and recreates the `exoplanet_habitability` database in the local PostgreSQL container. `load_database` writes the six tables and adds the primary and foreign keys.
+4. **Deploy**: the Prefect flow dumps the local database with `pg_dump` and restores it into Neon with `pg_restore`.
+5. **Serve**: the Dash app reads from Neon and is containerized for deployment.
 
 ```
-src/extract.py     pulls from the APIs, writes to data/raw/
-src/transform.py   cleans, resolves identities, writes to data/processed/
-src/load.py        loads into the database
-src/app.py         the Dash app the deployment runs
+exoplanets.py                 class with every pipeline step (pull data, clean data, create data tables, create database, load database)
+exoplanets_pull_data.py       runs the steps in order from the command line
+flow.py                       Prefect flow: same steps in parallel, then Docker, load and Neon deploy
+app.py                        the Dash dashboard (reads from Neon via NEON_DATABASE_URL_POOLED)
+exoplanet_habitability.dump   snapshot of the finished database (written by flow.py, restored into Neon)
+compose.yaml                  local PostgreSQL 18 container (plus the dashboard app container)
+Dockerfile                    builds the dashboard image (installs requirements.txt, runs app.py on port 8050)
+requirements.txt              dashboard dependencies
+requirements-pipeline.txt     pipeline dependencies
 ```
 
-Rename these however you like — just make sure the README matches what's actually there.
+### Running pipeline
+
+```bash
+python exoplanets_pull_data.py             # raw pulls + cleaning + 3NF tables
+python exoplanets_pull_data.py database    # create and load the local database (needs the Postgres container up)
+python flow.py                             # full orchestrated run, including the Neon deploy
+python app.py                              # launch the dashboard locally
+```
+
+The Prefect flow runs the three pulls in parallel. Cleaning waits for all three, and table-building waits for cleaning. Docker starts right away alongside the data work. Database creation waits for the tables and Docker, loading waits for creation, and the Neon dump and restore run last.
 
 ## Database
 
