@@ -90,9 +90,9 @@ The Prefect flow runs the three pulls in parallel. Cleaning waits for all three,
 
 ## Database
 
-Which engine, how many tables, and what the relationship between them is.
+The data is stored in a PostgreSQL 18 database (`exoplanet_habitability`) made up of six normalized (3NF) tables. It runs locally in Docker and is deployed on Neon for the dashboard. `planet_data` and `stellar_data` are the two parent tables, keyed by `planet_name` and `host_star_name`. `habitable_data`, `planet_detection_data`, `planet_stellar_relation` and `transit_data` each have one row per planet and reference `planet_data` through `planet_name`. `planet_stellar_relation` and `transit_data` also reference `stellar_data` through `host_star_name`, which links each planet to its host star. Many planets can share one host star.
 
-**Documentation:** [{dbdocs.io URL}](https://dbdocs.io/ncq3dwvirginiaedu/exoplanet_habitability)
+**Documentation:** [{dbdocs.io URL for exoplanet_habitability database}](https://dbdocs.io/ncq3dwvirginiaedu/exoplanet_habitability)
 
 ## Running this yourself
 
