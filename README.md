@@ -2,7 +2,7 @@
 
 This dashboard allows users to select any confirmed exoplanet and explores its planetary features and host star's stellar features. The goal is to compare these features to that of the Earth and the Sun to provide insight into Earth-Like similarity. It also explores habitability potential for these exoplanets based on the interaction between the planet and its host star.
 
-**Live dashboard:** [[your Render URL]](https://exoplanet-habitability-htv5.onrender.com/)
+**Live dashboard:** [[Exoplanet Potential Habitability and Earth-Like Similarity Dashboard Render URL]](https://exoplanet-habitability-htv5.onrender.com/)
 
 ---
 
